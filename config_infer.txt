@@ -1,0 +1,47 @@
+infer_config {
+    unique_id: 1
+    gpu_ids: [0]
+    max_batch_size: 0
+    backend {
+        inputs: [
+            {name: "image"}
+        ]
+        outputs: [
+            {name: "mask"},
+            {name: "freq"}
+        ]
+        triton {
+            model_name: "EgoHOS"
+            version: -1
+            model_repo {
+                root: "./model_repository"
+                strict_model_config: true
+            }
+        }
+        output_mem_type: MEMORY_TYPE_CPU
+    }
+
+    # https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvdspreprocess.html
+    preprocess {
+        network_format: IMAGE_FORMAT_RGB
+        tensor_order: TENSOR_ORDER_LINEAR
+    }
+
+    # https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvdspostprocess.html
+    # postprocess {}
+
+    extra {
+        copy_input_to_host_buffers: false
+        output_buffer_pool_size: 2
+    }
+}
+
+input_control {
+    process_mode: PROCESS_MODE_FULL_FRAME
+    operate_on_gie_id: -1
+    interval: 0
+}
+
+output_control {
+    output_tensor_meta: true
+}
