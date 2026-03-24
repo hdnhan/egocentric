@@ -7,10 +7,10 @@ docker run -it --rm --gpus=all -v $(pwd):/workspace -w /workspace deepstream bas
 
 # Download the test videos
 pip install gdown
-gdown --fuzzy https://drive.google.com/file/d/1pxm-sT9idU3oa1HC6SY4vrGVvJw_ElVO/view?usp=sharing
+python3 -m gdown --fuzzy https://drive.google.com/file/d/1pxm-sT9idU3oa1HC6SY4vrGVvJw_ElVO/view?usp=sharing
 
 # Download the pretrained ONNXmodels or you can convert your own model to ONNX using convert.py
-gdown --fuzzy https://drive.google.com/file/d/1tqipiGNquDDW2KzVrqsKgWrnOMhO8TUm/view?usp=sharing
+python3 -m gdown --fuzzy https://drive.google.com/file/d/1tqipiGNquDDW2KzVrqsKgWrnOMhO8TUm/view?usp=sharing
 
 # Convert ONNX to TensorRT engine
 trtexec --onnx=EgoHOS/model.onnx --saveEngine=model_repository/EgoHOS/1/model.plan --fp16 --inputIOFormats=uint8:chw --outputIOFormats=uint8:chw,fp32:chw

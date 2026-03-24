@@ -1,5 +1,6 @@
 import os
 import time
+import json
 import ctypes
 from glob import glob
 
@@ -78,9 +79,9 @@ def infer_sink_pad_buffer_probe(pad, info, u_data):
             l_user = l_user.next
 
         if freq is not None:
-            COUNT["left"] += freq[1] >= THRESHOLD
-            COUNT["right"] += freq[2] >= THRESHOLD
-            COUNT["both"] += freq[1] >= THRESHOLD and freq[2] >= THRESHOLD
+            COUNT["left"] += int(freq[1] >= THRESHOLD)
+            COUNT["right"] += int(freq[2] >= THRESHOLD)
+            COUNT["both"] += int(freq[1] >= THRESHOLD and freq[2] >= THRESHOLD)
             COUNT["total"] += 1
 
         l_frame = l_frame.next
@@ -89,11 +90,6 @@ def infer_sink_pad_buffer_probe(pad, info, u_data):
 
 
 def main(path: str):
-    name = os.path.basename(path)
-    output_dir = "output/nvds"
-    os.makedirs(output_dir, exist_ok=True)
-    output_path = os.path.join(output_dir, name)
-
     for k in COUNT.keys():
         COUNT[k] = 0
    
@@ -101,15 +97,15 @@ def main(path: str):
         filesrc location={path} !
         qtdemux ! h264parse ! nvv4l2decoder ! queue ! mux.sink_0
         nvstreammux name=mux batch-size=1 width=480 height=360 enable-padding=0 interpolation-method=1 live-source=0 !
-        nvinferserver name=inferserver config-file-path=config_infer.txt !
-        fakesink sync=0
+        nvinferserver config-file-path=config_infer.txt !
+        fakesink name=fakesink sync=0
     """
 
     pipeline = Gst.parse_launch(pipeline_str.format(path=path))
 
-    inferserver = pipeline.get_by_name("inferserver")
-    srcpad = inferserver.get_static_pad("src")
-    srcpad.add_probe(Gst.PadProbeType.BUFFER, infer_sink_pad_buffer_probe, 0)
+    fakesink = pipeline.get_by_name("fakesink")
+    sinkpad = fakesink.get_static_pad("sink")
+    sinkpad.add_probe(Gst.PadProbeType.BUFFER, infer_sink_pad_buffer_probe, 0)
 
     loop = GLib.MainLoop()
 
@@ -130,10 +126,19 @@ def main(path: str):
 
     print("Final count:", COUNT)
     pipeline.set_state(Gst.State.NULL)
+    return COUNT
 
 
 if __name__ == "__main__":
     paths = glob("testvideos/*.mp4")
+    output_dir = "output"
+    os.makedirs(output_dir, exist_ok=True)
+
+    result = {}
     for path in paths:
-        print(f"\n\nProcessing {path}")
-        main(path)
+        name = os.path.basename(path)
+        print(f"Processing {path}")
+        result[name] = main(path)
+        with open(os.path.join(output_dir, "result.json"), "w") as fp:
+            json.dump(result, fp, indent=4)
+        print("\n\n")

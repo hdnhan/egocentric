@@ -134,9 +134,9 @@ def osd_sink_pad_buffer_probe(pad, info, u_data):
 
 
         if freq is not None:
-            COUNT["left"] += freq[1] >= THRESHOLD
-            COUNT["right"] += freq[2] >= THRESHOLD
-            COUNT["both"] += freq[1] >= THRESHOLD and freq[2] >= THRESHOLD
+            COUNT["left"] += int(freq[1] >= THRESHOLD)
+            COUNT["right"] += int(freq[2] >= THRESHOLD)
+            COUNT["both"] += int(freq[1] >= THRESHOLD and freq[2] >= THRESHOLD)
             COUNT["total"] += 1
 
         if mask is not None:
@@ -201,5 +201,6 @@ def main(path: str):
 if __name__ == "__main__":
     paths = glob("testvideos/*.mp4")
     for path in paths:
-        print(f"\n\nProcessing {path}")
+        print(f"Processing {path}")
         main(path)
+        print("\n\n")

@@ -1,7 +1,7 @@
 .DS_Store
-deepstream*
-testimages
-testvideos
-output
-sync.sh
+/deepstream*
+/testvideos*
+/output*
 /EgoHOS*
+/changes.*
+sync.sh

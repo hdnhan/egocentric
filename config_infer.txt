@@ -1,7 +1,7 @@
 infer_config {
     unique_id: 1
     gpu_ids: [0]
-    max_batch_size: 0
+    max_batch_size: 1
     backend {
         inputs: [
             {name: "image"}
@@ -25,6 +25,9 @@ infer_config {
     preprocess {
         network_format: IMAGE_FORMAT_RGB
         tensor_order: TENSOR_ORDER_LINEAR
+        normalize: {
+            scale_factor: 1.0
+        }
     }
 
     # https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvdspostprocess.html
